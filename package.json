@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev -p 4321",
     "start": "astro dev --open -p 4321",
-    "build": "node tools/add-indexes.js ./src/content/docs && astro build",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && node tools/add-indexes.js ./src/content/docs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "spider http://localhost:4321/ersk"
