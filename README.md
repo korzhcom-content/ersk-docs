@@ -4,7 +4,7 @@
 
 The official documentation site for the **EasyReport Starter Kit (ERSK)** — an ASP.NET Core solution template by Korzh that implements a basic ad-hoc reporting web application. This repository contains the documentation content (overview, getting started, basic concepts, solution structure, startup class explanation, and tutorials) together with the Astro project that builds it into a static site.
 
-The published site is served as part of **[korzh.com](https://korzh.com)** at **https://korzh.com/easy-report-starter-kit/docs**.
+The published site is served at **https://docs.korzh.com/ersk/**, through the [docs-hub](https://github.com/korzhcom-content/docs-hub) site (see [Served at docs.korzh.com](#served-at-docskorzhcom)).
 
 ## Approach
 
@@ -12,10 +12,10 @@ The site is a static documentation site built with [Astro](https://astro.build) 
 
 - All content lives under `src/content/docs/` as `.md` / `.mdx` files (the `docs` collection, defined in `src/content.config.ts`).
 - During the build, **section landing pages (`index.md`) are generated** from each folder's `__section.md` marker (`tools/add-indexes.js`), including auto-built "In this section" and "Subsections" link lists. Articles are ordered by `sidebar.order` in their frontmatter.
-- A small **rehype plugin rewrites internal links** to the deployment base path (`/easy-report-starter-kit/docs`), so links are authored root-relative and the prefix is added at build time (`plugins/rehype-links.js`).
+- A small **rehype plugin rewrites internal links** to the deployment base path (`/ersk`), so links are authored root-relative and the prefix is added at build time (`plugins/rehype-links.js`).
 - The **sidebar** is defined explicitly in `astro.config.mjs`. A filesystem-based generator (`tools/get-sidebar.js`) that derives the nav from the folder tree is available and can be enabled per-section (currently commented out in the config).
 
-The site is built under the base path `easy-report-starter-kit/docs` and output to `./dist/easy-report-starter-kit/docs`. This base path must match the rewrite rule on korzh.com (see [Integration](#integration-into-korzhcom)).
+The site is built under the base path `ersk` and output to `./dist/ersk`. This base path must match the docs-hub proxy rule (see [Served at docs.korzh.com](#served-at-docskorzhcom)).
 
 ### Folder conventions
 
@@ -32,7 +32,7 @@ Requires **Node.js 22+** and **npm**. (Astro 5 supports `^18.20.8 || ^20.3 || >=
 | `npm install` | Install dependencies |
 | `npm run dev` | Start the dev server at `localhost:4321` |
 | `npm run start` | Same as `dev`, but opens the browser |
-| `npm run build` | Generate section indexes (`tools/add-indexes.js`), then build the production site to `./dist/easy-report-starter-kit/docs` |
+| `npm run build` | Generate section indexes (`tools/add-indexes.js`), then build the production site to `./dist/ersk` |
 | `npm run preview` | Preview the production build locally |
 | `npm run check` | Crawl the **running** dev server for broken links (`@olton/spider`) — start `npm run dev` in another terminal first |
 
@@ -44,7 +44,7 @@ This is a self-contained Astro project — there are **no git submodules and no 
 - Starlight plugins: `starlight-theme-rapide`, `starlight-image-zoom`, `starlight-showcases`, `starlight-links-validator`.
 - Build/content tooling: `gray-matter`, `glob`, `fs-extra`, `unist-util-visit`, `@olton/spider` (link crawler), `@olton/terminal`.
 
-The repository it depends on at runtime is, in effect, the **korzh.com site**, which embeds this documentation via a Netlify rewrite (see below).
+The repository it depends on at runtime is, in effect, **docs-hub**, which serves this documentation at docs.korzh.com through a Netlify rewrite (see below).
 
 ## Contributing & branching
 
@@ -55,22 +55,18 @@ The repository it depends on at runtime is, in effect, the **korzh.com site**, w
 
 Deployment is handled by **Netlify** and triggered automatically on branch changes. Two branches are deployed:
 
-- **`main`** — production documentation.
-- **`dev`** — staging/preview of in-progress docs.
+- **`main`** — production documentation, site `ersk-docs-astro`.
+- **`dev`** — staging of in-progress docs, site `ersk-docs-dev`, which also builds a **deploy preview for every pull request**.
 
-Both branches build with `npm run build` and publish `./dist/easy-report-starter-kit/docs`.
+Both branches build with `npm run build` and publish `dist` (the site is built into `dist/ersk/`, so its pages live under `/ersk/`).
 
-### Integration into korzh.com
+### Served at docs.korzh.com
 
-The deployed Netlify site is surfaced on the main korzh.com domain through a **Netlify rewrite (proxy) rule with a `200!` status**. Rather than redirecting the visitor, korzh.com proxies requests for `/easy-report-starter-kit/docs/*` to this site, so the documentation appears seamlessly under `https://korzh.com/easy-report-starter-kit/docs` while remaining a separate repository and deploy.
+Readers reach this site at **https://docs.korzh.com/ersk/**. docs.korzh.com is a separate Netlify site, [docs-hub](https://github.com/korzhcom-content/docs-hub): its `_redirects` proxies `/ersk/*` to this site's deploy with a `200!` rewrite, so the pages appear under docs.korzh.com while this stays a separate repository and deploy. That is why the project is built under the `ersk` base path — it must match the hub's rule.
 
-This is why the project is built under the `easy-report-starter-kit/docs` base path — the paths must line up with the rewrite rule on korzh.com.
+The previous address, `https://korzh.com/easy-report-starter-kit/docs`, redirects permanently to the same page on docs.korzh.com once the move is live. **Until then**, `main` (production) still serves the previous build under `/easy-report-starter-kit/docs`, which korzh.com proxies as before, while `dev` and the deploy previews already use `/ersk`.
 
 ## Redirects
 
-URL-level redirects are configured in the root `netlify.toml`:
-
-- `/` → `/easy-report-starter-kit/docs/overview` (the documentation entry page).
-- Relocated articles are mapped to their new paths (e.g. `setting-multi-tenancy` → `tutorials/setting-multi-tenancy`).
-
-Add new entries here when an article is moved or renamed so existing links keep working.
+- Within this site, the root `netlify.toml`: `/` → `/ersk/overview` (the documentation entry page), and relocated articles mapped to their new paths (e.g. `setting-multi-tenancy` → `tutorials/setting-multi-tenancy`). Add an entry there when an article is moved or renamed.
+- The old korzh.com addresses are redirected outside this repository: korzh.com's own `_redirects` (website repo) sends `https://korzh.com/easy-report-starter-kit/docs/…` to the same page on docs.korzh.com, and docs-hub's `_redirects` holds the redirects for retired URLs.

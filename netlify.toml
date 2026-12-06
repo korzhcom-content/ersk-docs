@@ -1,7 +1,7 @@
 [[redirects]]
   from = "/"
-  to = "/easy-report-starter-kit/docs/overview"
+  to = "/ersk/overview"
 
 [[redirects]]
-  from = "/easy-report-starter-kit/docs/setting-multi-tenancy"
-  to = "/easy-report-starter-kit/docs/tutorials/setting-multi-tenancy"
+  from = "/ersk/setting-multi-tenancy"
+  to = "/ersk/tutorials/setting-multi-tenancy"
