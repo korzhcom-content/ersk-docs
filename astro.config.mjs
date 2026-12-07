@@ -7,10 +7,28 @@ import { rehypeLinks } from './plugins/rehype-links';
 import { updateFrontmatter } from './plugins/update-frontmatter';
 import getSidebar from "./tools/get-sidebar.js"
 import analyticsHead from "./tools/analytics.js"
+import starlightLinksValidator from 'starlight-links-validator'
 
-const base = 'easy-report-starter-kit/docs';
-const site = 'https://korzh.com';
-const outDir = './dist/easy-report-starter-kit/docs';
+const base = 'ersk';
+const site = 'https://docs.korzh.com';
+const outDir = './dist/ersk';
+
+const plugins = [
+	starlightThemeRapide(),
+	starlightImageZoom(),
+]
+
+if (process.env.CHECK_LINKS) {
+	plugins.push(starlightLinksValidator({
+		errorOnFallbackPages: true,
+		errorOnInconsistentLocale: false,
+		errorOnRelativeLinks: true,
+		errorOnInvalidHashes: true,
+		errorOnLocalLinks: true,
+		exclude: [],
+		sameSitePolicy: "ignore",
+	}));
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -45,10 +63,7 @@ export default defineConfig({
 				Sidebar: './src/components/Sidebar.astro',
 			},
 			lastUpdated: true,
-			plugins: [
-				starlightThemeRapide(),
-				starlightImageZoom(),
-			],
+			plugins,
 			tableOfContents: {
 				minHeadingLevel: 2,
 				maxHeadingLevel: 4,
