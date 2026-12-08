@@ -4,4 +4,8 @@
 
 [[redirects]]
   from = "/ersk/setting-multi-tenancy"
-  to = "/ersk/tutorials/setting-multi-tenancy"
+  to = "/ersk/setup-first-launch#multi-tenancy"
+
+[[redirects]]
+  from = "/ersk/tutorials/*"
+  to = "/ersk/setup-first-launch#multi-tenancy"
