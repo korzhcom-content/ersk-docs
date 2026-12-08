@@ -68,5 +68,5 @@ The previous address, `https://korzh.com/easy-report-starter-kit/docs`, redirect
 
 ## Redirects
 
-- Within this site, the root `netlify.toml`: `/` → `/ersk/overview` (the documentation entry page), and relocated articles mapped to their new paths (e.g. `setting-multi-tenancy` → `tutorials/setting-multi-tenancy`). Add an entry there when an article is moved or renamed.
+- Within this site, the root `netlify.toml`: `/` → `/ersk/overview` (the documentation entry page), and relocated articles mapped to their new paths (e.g. the removed `tutorials/setting-multi-tenancy` → `setup-first-launch#multi-tenancy`). Add an entry there when an article is moved or renamed.
 - The old korzh.com addresses are redirected outside this repository: korzh.com's own `_redirects` (website repo) sends `https://korzh.com/easy-report-starter-kit/docs/…` to the same page on docs.korzh.com, and docs-hub's `_redirects` holds the redirects for retired URLs.
