@@ -8,11 +8,11 @@ hero:
     file: ../../assets/rocket.svg
   actions:
     - text: Read Docs
-      link: docs/overview
+      link: /ersk/overview
       icon: open-book
       variant: primary
     - text: Buy License
-      link: 'https://korzh.com/easyquery#licensing'
+      link: 'https://korzh.com/easy-report-starter-kit#licensing'
       icon: 'seti:shell'
       variant: secondary
 ---
@@ -20,22 +20,22 @@ hero:
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
 <CardGrid>
-    <Card title="Organizing the data flow" icon="seti:puppet">
-        Any data processing in a database application usually begins and ends at the presentation level.
+    <Card title="Ad-hoc reports, ready to run" icon="document">
+        Your users build reports themselves in the EasyQuery visual query builder, then save, edit and share them. The EasyQuery license is included.
     </Card>
-    <Card title="Complex queries" icon="seti:odata">
-        In many projects, the number of parameters by which you can search for data is in the tens or even hundreds.
+    <Card title="Your databases" icon="seti:db">
+        Connect SQL Server, PostgreSQL, MySQL, Oracle or SQLite, and use several connections side by side.
     </Card>
-    <Card title="Data visualization" icon="seti:svg">
-        EasyQuery includes many visual components both to build complex queries and to display the results of those queries in all possible variations.
+    <Card title="Users and roles" icon="seti:lock">
+        Sign-in, user management and roles come built in, on ASP.NET Core Identity.
     </Card>
-    <Card title="Customization" icon="pen">
-        EasyQuery is a highly customizable tool. You can change almost everything in it - from the appearance of the user interface to the behavior of the query builder.
+    <Card title="Single- or multi-tenant" icon="setting">
+        One setting switches multi-tenancy on: each team gets its own users, connections and reports, isolated from the others.
     </Card>
-    <Card title="Integration" icon="seti:crystal_embedded">
-        EasyQuery can be easily integrated into any .NET application. It can work with any database and any ORM.
+    <Card title="Export and schedules" icon="seti:clock">
+        Export any report to CSV, Excel or PDF. The Pro edition also runs reports on a schedule and emails the results.
     </Card>
-    <Card title="Charts" icon="seti:plan">
-        EasyQuery includes a set of charting components that can be used to visualize the data in the form of various types of charts.
+    <Card title="Source code you own" icon="seti:folder">
+        A complete ASP.NET Core solution in clean architecture layers (Core, Infrastructure, Presentation), ready to extend and deploy on premises or in the cloud.
     </Card>
 </CardGrid>
