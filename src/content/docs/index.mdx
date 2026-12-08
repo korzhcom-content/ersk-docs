@@ -1,41 +1,27 @@
 ---
-title: EasyReport Starter Kit
+title: EasyReport Starter Kit documentation
 description: ASP.NET Core solution template for ad-hoc reporting (ERSK)
 template: splash
-hero:
-  tagline: ASP.NET Core solution template for ad-hoc reporting (ERSK)
-  image:
-    file: ../../assets/rocket.svg
-  actions:
-    - text: Read Docs
-      link: /ersk/overview
-      icon: open-book
-      variant: primary
-    - text: Buy License
-      link: 'https://korzh.com/easy-report-starter-kit#licensing'
-      icon: 'seti:shell'
-      variant: secondary
+tableOfContents: false
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import DocsHome from '../../components/DocsHome.astro';
 
-<CardGrid>
-    <Card title="Ad-hoc reports, ready to run" icon="document">
-        Your users build reports themselves in the EasyQuery visual query builder, then save, edit and share them. The EasyQuery license is included.
-    </Card>
-    <Card title="Your databases" icon="seti:db">
-        Connect SQL Server, PostgreSQL, MySQL, Oracle or SQLite, and use several connections side by side.
-    </Card>
-    <Card title="Users and roles" icon="seti:lock">
-        Sign-in, user management and roles come built in, on ASP.NET Core Identity.
-    </Card>
-    <Card title="Single- or multi-tenant" icon="setting">
-        One setting switches multi-tenancy on: each team gets its own users, connections and reports, isolated from the others.
-    </Card>
-    <Card title="Export and schedules" icon="seti:clock">
-        Export any report to CSV, Excel or PDF. The Pro edition also runs reports on a schedule and emails the results.
-    </Card>
-    <Card title="Source code you own" icon="seti:folder">
-        A complete ASP.NET Core solution in clean architecture layers (Core, Infrastructure, Presentation), ready to extend and deploy on premises or in the cloud.
-    </Card>
-</CardGrid>
+<DocsHome
+	tagline="An ASP.NET Core solution template for ad-hoc reporting: your users build, save and share their own reports over your databases, with sign-in and roles built in, and the source code is yours."
+	start={{ text: 'Get started', href: '/ersk/setup-first-launch' }}
+	productLink={{ text: 'More about EasyReport Starter Kit', href: 'https://korzh.com/easy-report-starter-kit' }}
+	version="3.2.0"
+	versionNote="Built on EasyQuery 7.4"
+	gettingStartedIntro="From the first launch to your own reports."
+	gettingStarted={[
+		{ text: 'Overview', href: '/ersk/overview' },
+		{ text: 'Setup and first launch', href: '/ersk/setup-first-launch' },
+		{ text: 'Basic concepts', href: '/ersk/basic-concepts' },
+		{ text: 'Solution structure', href: '/ersk/solution-structure' },
+	]}
+	reading={[
+		{ kind: 'Guide', text: 'Startup class explained', href: '/ersk/startup-class-explained', description: 'Every service and middleware the Startup class sets up, and why.' },
+		{ kind: 'Blog', date: '2026-11-27', text: 'Adding a visual query builder to an existing ASP.NET Core app', href: 'https://korzh.com/blog/adding-visual-query-builder-to-existing-aspnet-core-app/', description: 'The EasyQuery query builder that ERSK is built on, added to an app that already has sign-in and row-level rules.' },
+	]}
+/>
