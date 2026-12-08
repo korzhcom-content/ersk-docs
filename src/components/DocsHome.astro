@@ -1,0 +1,188 @@
+---
+// The docs start page (index.mdx): tagline and actions, the current version, then three columns: Getting
+// started, Worth reading, What's new. The version and What's new come from the changelog at build time.
+// The same file is in easyquery.net-docs, easyquery.js-docs and ersk-docs; keep the copies alike.
+
+interface Link { text: string; href: string }
+interface ReadingItem extends Link { kind: string; date?: string; description: string }
+interface Props {
+	tagline: string
+	productLink: Link                  // the one link to the product page
+	start: Link                        // the primary action
+	api?: Link                         // the API reference, if the product has one
+	version?: string                   // used when there is no changelog
+	versionNote?: string               // line under the version, e.g. "NuGet packages"
+	versionLink?: Link
+	changelog?: string                 // the changelog's Markdown (import ...?raw)
+	changelogPrefix?: string           // its entry ids, e.g. "eq-net/"
+	releaseLinks?: Link[]              // under What's new
+	gettingStarted: Link[]
+	gettingStartedIntro?: string
+	gettingStartedMore?: Link[]
+	reading: ReadingItem[]
+	readingMore?: Link[]
+}
+
+const p = Astro.props
+
+interface Release { version: string; date: string; items: { kind: string; html: string }[] }
+
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// Changelog items are one line of Markdown: links, `code` and **bold** are all they use.
+function inline(md: string): string {
+	return escapeHtml(md)
+		.replace(/`([^`]+)`/g, '<code>$1</code>')
+		.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+		.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+}
+
+// Entries look like: <div id="eq-net/7.5.1" data-released="2026-11-26"></div> ... - __[New]__: text
+function parseChangelog(md: string, prefix: string): Release[] {
+	const marker = new RegExp(`<div id="${prefix.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^"]+)" data-released="([^"]+)"></div>`, 'g')
+	const hits = [...md.matchAll(marker)]
+	return hits.map((m, i) => {
+		const body = md.slice(m.index! + m[0].length, hits[i + 1]?.index ?? md.length)
+		const items = [...body.matchAll(/^- __\[([A-Za-z]+)\]__:\s*(.+?)\s*$/gm)].map(x => ({ kind: x[1], html: inline(x[2]) }))
+		return { version: m[1], date: m[2], items }
+	})
+}
+
+const formatDate = (iso: string) =>
+	new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+const releases = p.changelog ? parseChangelog(p.changelog, p.changelogPrefix ?? '') : []
+if (p.changelog && !releases.length) throw new Error(`DocsHome: no "${p.changelogPrefix}" entries found in the changelog`)
+const [latest, previous] = releases
+const version = latest?.version ?? p.version
+const shownItems = latest ? latest.items.slice(0, 3) : []
+const moreItems = latest ? latest.items.length - shownItems.length : 0
+---
+
+<div class="docs-home not-content">
+	<section class="intro">
+		<div class="intro-text">
+			<p class="tagline">{p.tagline}</p>
+			<div class="actions">
+				<a class="btn primary" href={p.start.href}>{p.start.text}</a>
+				{p.api && <a class="btn secondary" href={p.api.href}>{p.api.text}</a>}
+				<a class="more" href={p.productLink.href}>{p.productLink.text} →</a>
+			</div>
+		</div>
+		{version && (
+			<div class="version card">
+				<p class="label">Current version</p>
+				<p class="number">{version}</p>
+				<p class="label">
+					{latest && <>Released {formatDate(latest.date)}{p.versionNote && ' · '}</>}{p.versionNote}
+				</p>
+				{p.versionLink && <a href={p.versionLink.href}>{p.versionLink.text}</a>}
+			</div>
+		)}
+	</section>
+
+	<div class="columns">
+		<section>
+			<h2>Getting started</h2>
+			{p.gettingStartedIntro && <p class="sub">{p.gettingStartedIntro}</p>}
+			<ul class="link-list">
+				{p.gettingStarted.map(l => <li><a href={l.href}>{l.text}</a></li>)}
+			</ul>
+			{p.gettingStartedMore && (
+				<p class="after">Then: {p.gettingStartedMore.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.text}</a></>)}</p>
+			)}
+		</section>
+
+		<section>
+			<h2>Worth reading</h2>
+			<p class="sub">Hand-picked tutorials and articles.</p>
+			<ul class="reading">
+				{p.reading.map(r => (
+					<li>
+						<span class={`kind kind-${r.kind.toLowerCase()}`}>{r.kind}{r.date && ` · ${formatDate(r.date)}`}</span>
+						<a href={r.href}>{r.text}</a>
+						<span class="desc">{r.description}</span>
+					</li>
+				))}
+			</ul>
+			{p.readingMore && <p class="after">{p.readingMore.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.text}</a></>)}</p>}
+		</section>
+
+		{latest && (
+			<section>
+				<h2>What's new</h2>
+				<p class="sub">From the changelog.</p>
+				<div class="card">
+					<p class="release">{latest.version} <span>· {formatDate(latest.date)}</span></p>
+					<ul class="changes">
+						{shownItems.map(it => <li><span class={`tag tag-${it.kind.toLowerCase()}`}>{it.kind}</span> <span set:html={it.html} /></li>)}
+					</ul>
+					{moreItems > 0 && <p class="more-items">and {moreItems} more</p>}
+					{previous && (
+						<>
+							<p class="release prev">{previous.version} <span>· {formatDate(previous.date)}</span></p>
+							<ul class="changes">
+								{previous.items.slice(0, 1).map(it => <li><span class={`tag tag-${it.kind.toLowerCase()}`}>{it.kind}</span> <span set:html={it.html} /></li>)}
+							</ul>
+						</>
+					)}
+				</div>
+				{p.releaseLinks && <p class="after">{p.releaseLinks.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.text}</a></>)}</p>}
+			</section>
+		)}
+	</div>
+</div>
+
+<style>
+	/* Starlight puts the page title in its own panel above this one: join the two. */
+	:global(.content-panel:has(+ .content-panel .docs-home)) { padding-bottom: 0; }
+	:global(.content-panel:has(.docs-home)) { border-top: 0; }
+
+	.docs-home { font-size: var(--sl-text-base); line-height: 1.55; color: var(--sl-color-gray-2); }
+	.docs-home a { color: var(--sl-color-text-accent); text-decoration: none; }
+	.docs-home a:hover { text-decoration: underline; }
+	.docs-home ul { margin: 0; padding: 0; list-style: none; }
+	.docs-home p { margin: 0; }
+	.docs-home h2 { margin: 0 0 0.25rem; font-size: var(--sl-text-xl); color: var(--sl-color-white); font-weight: 600; }
+	.card { background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-hairline); border-radius: 0.6rem; }
+
+	.intro { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; justify-content: space-between;
+		padding-bottom: 2.25rem; border-bottom: 1px solid var(--sl-color-hairline); }
+	.intro-text { flex: 1 1 30rem; min-width: 0; }
+	.tagline { max-width: 40rem; font-size: var(--sl-text-lg); color: var(--sl-color-gray-2); }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+	.btn { padding: 0.65rem 1.1rem; border-radius: 0.4rem; font-weight: 600; }
+	.docs-home .btn.primary { background: var(--sl-color-text-accent); color: var(--sl-color-black); }
+	.docs-home .btn.secondary { border: 1px solid var(--sl-color-gray-4); color: var(--sl-color-white); }
+	.docs-home .btn:hover { text-decoration: none; }
+	.more { padding: 0.65rem 0.25rem; }
+
+	.version { flex: 0 1 17rem; padding: 1.1rem 1.25rem; }
+	.version .label { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.version .number { font-size: var(--sl-text-3xl); font-weight: 700; color: var(--sl-color-white); line-height: 1.3; }
+	.version a { display: inline-block; margin-top: 0.75rem; font-size: var(--sl-text-sm); }
+
+	.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem; padding-top: 2.25rem; }
+	.sub { margin-bottom: 1rem !important; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.after { margin-top: 1rem !important; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.link-list a { display: block; padding: 0.5rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
+
+	.reading { display: flex; flex-direction: column; gap: 1.1rem; }
+	.reading a { display: block; font-weight: 600; margin: 0.1rem 0; }
+	.reading .desc { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.kind { font-size: var(--sl-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+	.kind-blog { color: var(--sl-color-orange-high); }
+	.kind-tutorial, .kind-how-to { color: var(--sl-color-green-high); }
+
+	.docs-home .card:not(.version) { padding: 1rem 1.1rem; }
+	.release { font-weight: 600; color: var(--sl-color-white); margin-bottom: 0.6rem !important; }
+	.release span { font-weight: 400; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.release.prev { margin-top: 0.9rem !important; padding-top: 0.75rem; border-top: 1px solid var(--sl-color-hairline); }
+	.changes { display: flex; flex-direction: column; gap: 0.5rem; font-size: var(--sl-text-sm); }
+	.changes code { font-size: 0.9em; }
+	.more-items { margin-top: 0.5rem !important; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.tag { font-weight: 600; }
+	.tag-new { color: var(--sl-color-green-high); }
+	.tag-upd { color: var(--sl-color-blue-high); }
+	.tag-fix { color: var(--sl-color-orange-high); }
+</style>
