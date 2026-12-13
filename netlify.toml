@@ -1,3 +1,7 @@
+# Dev site only: X-Robots-Tag: noindex (see the plugin's comment).
+[[plugins]]
+  package = "./tools/netlify-noindex-dev"
+
 [[redirects]]
   from = "/"
   to = "/ersk/overview"
